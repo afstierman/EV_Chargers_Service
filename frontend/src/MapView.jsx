@@ -46,7 +46,7 @@ const API_OPTIONS = [
     fields: [
       { name: "start_address", label: "Start Address or City", type: "text" },
       { name: "end_address", label: "End Address or City", type: "text" },
-      { name: "buffer_m", label: "Buffer (meters)", type: "number", default: 5000 },
+      { name: "buffer_m", label: "Buffer (miles)", type: "number", default: 5000 },
     ],
   },
   {
@@ -56,7 +56,7 @@ const API_OPTIONS = [
       { name: "start_address", label: "Start Address or City", type: "text" },
       { name: "end_address", label: "End Address or City", type: "text" },
       { name: "vehicle_range", label: "Vehicle Range (miles)", type: "number", default: 200 },
-      { name: "buffer_m", label: "Buffer (meters)", type: "number", default: 5000 },
+      { name: "buffer_m", label: "Buffer (miles)", type: "number", default: 5000 },
     ],
   },
 ];
@@ -164,7 +164,8 @@ export default function MapView() {
           start_address: { lat: startGeo.lat, lng: startGeo.lon },
           end_address: { lat: endGeo.lat, lng: endGeo.lon }
         }));
-        const res = await fetch(`http://127.0.0.1:8000/chargers/along-route?start_lat=${startGeo.lat}&start_lon=${startGeo.lon}&end_lat=${endGeo.lat}&end_lon=${endGeo.lon}&buffer_m=${form.buffer_m || 5000}`);
+        const bufferMeters = (form.buffer_m || 5000) * 1609.34;
+        const res = await fetch(`http://127.0.0.1:8000/chargers/along-route?start_lat=${startGeo.lat}&start_lon=${startGeo.lon}&end_lat=${endGeo.lat}&end_lon=${endGeo.lon}&buffer_m=${bufferMeters}`);
         if (!res.ok) throw new Error("Network response was not ok");
         data = await res.json();
         setChargers(data);
@@ -179,7 +180,8 @@ export default function MapView() {
           end_address: { lat: endGeo.lat, lng: endGeo.lon }
         }));
         const evRangeMeters = (form.vehicle_range || 200) * 1609.34;
-        const res = await fetch(`http://127.0.0.1:8000/trip-plan?start_lat=${startGeo.lat}&start_lon=${startGeo.lon}&end_lat=${endGeo.lat}&end_lon=${endGeo.lon}&ev_range_m=${evRangeMeters}&buffer_m=${form.buffer_m || 5000}`);
+        const bufferMeters = (form.buffer_m || 5000) * 1609.34;
+        const res = await fetch(`http://127.0.0.1:8000/trip-plan?start_lat=${startGeo.lat}&start_lon=${startGeo.lon}&end_lat=${endGeo.lat}&end_lon=${endGeo.lon}&ev_range_m=${evRangeMeters}&buffer_m=${bufferMeters}`);
         if (!res.ok) throw new Error("Network response was not ok");
         data = await res.json();
 
